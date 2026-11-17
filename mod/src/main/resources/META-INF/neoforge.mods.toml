@@ -41,3 +41,6 @@ side="BOTH"
 
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config="connector_compat_patch.chiselsandbits.mixins.json"
