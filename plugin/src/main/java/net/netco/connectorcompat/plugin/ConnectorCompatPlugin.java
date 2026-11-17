@@ -118,6 +118,14 @@ public class ConnectorCompatPlugin implements TransformerPlugin {
                 .targetInjectionPoint("INVOKE", "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z")
                 .disable()
                 .build(),
+            // FirstPersonHandsAndItemsRendererMixin#getMapHandTexture: its @Local can't be resolved on 26.3
+            // -> mixin.create.client.MapHandBacktankTextureMixin
+            MethodPatch.builder()
+                .targetClass("net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer")
+                .targetMethod("renderPlayerHand")
+                .targetInjectionPoint("INVOKE", "Lnet/minecraft/core/ClientAsset$Texture;texturePath()Lnet/minecraft/resources/Identifier;")
+                .disable()
+                .build(),
             // LivingEntityMixin#breatheInLava: wraps isEyeInFluid in baseTick, which NeoForge 26.3 compiles out
             // -> CreateFixes#onLivingBreathe (LivingBreatheEvent)
             MethodPatch.builder()
