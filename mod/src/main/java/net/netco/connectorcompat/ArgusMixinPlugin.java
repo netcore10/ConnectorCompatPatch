@@ -5,10 +5,9 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Set;
 
-import org.spongepowered.asm.mixin.Mixins;
+import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfig;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-import org.spongepowered.asm.mixin.transformer.Config;
 
 import com.mojang.logging.LogUtils;
 
@@ -25,25 +24,36 @@ public class ArgusMixinPlugin extends RequiredModMixinPlugin {
 
     @Override
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-        for (Config config : Mixins.getConfigs()) {
-            if (!ARGUS_CONFIG.equals(config.getName())) continue;
-            try {
-                IMixinConfig mixinConfig = config.getConfig();
-                Field mixinsField = mixinConfig.getClass().getDeclaredField("mixins");
-                mixinsField.setAccessible(true);
-                Method remove = mixinConfig.getClass().getDeclaredMethod("removeMixin", Class.forName("org.spongepowered.asm.mixin.transformer.MixinInfo"));
-                remove.setAccessible(true);
-                List<?> mixins = (List<?>) mixinsField.get(mixinConfig);
-                for (Object info : List.copyOf(mixins)) {
-                    if (BROKEN_MIXIN.equals(((IMixinInfo) info).getClassName())) {
-                        remove.invoke(mixinConfig, info);
-                        mixins.remove(info);
-                        LogUtils.getLogger().info("Skipped Argus's 26.2 weather mixin; connector_compat_patch replaces it");
-                    }
+        try {
+            // Mixins.getConfigs() is emptied once configs are selected; the processor holds them
+            Object transformer = MixinEnvironment.getCurrentEnvironment().getActiveTransformer();
+            Object processor = field(transformer, "processor");
+            for (String list : new String[]{"pendingConfigs", "configs"}) {
+                for (Object config : (List<?>) field(processor, list)) {
+                    if (ARGUS_CONFIG.equals(((IMixinConfig) config).getName())) skipBrokenMixin(config);
                 }
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                LogUtils.getLogger().warn("Argus weather fix not applied: {}", e.toString());
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LogUtils.getLogger().warn("Argus weather fix not applied: {}", e.toString());
+        }
+    }
+
+    private static void skipBrokenMixin(Object mixinConfig) throws ReflectiveOperationException {
+        Method remove = mixinConfig.getClass().getDeclaredMethod("removeMixin", Class.forName("org.spongepowered.asm.mixin.transformer.MixinInfo"));
+        remove.setAccessible(true);
+        List<?> mixins = (List<?>) field(mixinConfig, "mixins");
+        for (Object info : List.copyOf(mixins)) {
+            if (BROKEN_MIXIN.equals(((IMixinInfo) info).getClassName())) {
+                remove.invoke(mixinConfig, info);
+                mixins.remove(info);
+                LogUtils.getLogger().info("Skipped Argus's 26.2 weather mixin; connector_compat_patch replaces it");
             }
         }
+    }
+
+    private static Object field(Object owner, String name) throws ReflectiveOperationException {
+        Field f = owner.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(owner);
     }
 }
