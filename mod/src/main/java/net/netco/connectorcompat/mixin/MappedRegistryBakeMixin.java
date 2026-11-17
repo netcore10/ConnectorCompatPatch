@@ -22,7 +22,8 @@ import java.util.function.Consumer;
 public abstract class MappedRegistryBakeMixin {
     @Shadow private boolean frozen;
 
-    @WrapOperation(method = "freeze", at = @At(value = "INVOKE", target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"))
+    // allow = 1: exactly one forEach (the bake callbacks) in freeze; fail loudly if NeoForge adds another
+    @WrapOperation(method = "freeze", at = @At(value = "INVOKE", target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"), allow = 1)
     private void connectorCompat$openDuringBake(List<?> bakeCallbacks, Consumer<?> run, Operation<Void> original) {
         this.frozen = false;
         try {
@@ -38,7 +39,7 @@ public abstract class MappedRegistryBakeMixin {
      * entrypoint, which Launchpad runs later. Don't fail NeoForge's early freeze on that; Launchpad's freeze after the
      * entrypoints still checks, as Fabric does after mod init.
      */
-    @WrapOperation(method = "freeze", at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z"))
+    @WrapOperation(method = "freeze", at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z"), allow = 1)
     private boolean connectorCompat$skipIntrusiveCheckBeforeEntrypoints(java.util.Map<?, ?> unregistered, Operation<Boolean> original) {
         return EarlyFreeze.active || original.call(unregistered);
     }
