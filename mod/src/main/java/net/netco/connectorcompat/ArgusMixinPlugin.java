@@ -5,7 +5,9 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Set;
 
+import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.service.MixinService;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfig;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -20,7 +22,25 @@ import com.mojang.logging.LogUtils;
  */
 public class ArgusMixinPlugin extends RequiredModMixinPlugin {
     private static final String ARGUS_CONFIG = "argus.client.mixins.json";
-    private static final String BROKEN_MIXIN = "com.argus.client.mixin.WeatherEffectRendererDetailsMixin";
+    // Argus mixins whose handlers still have 26.2 arguments; replaced by mixin.argus.* with 26.3 ones
+    private static final Set<String> BROKEN_MIXINS = Set.of(
+        "com.argus.client.mixin.WeatherEffectRendererDetailsMixin",
+        "com.argus.client.mixin.SkyRendererDetailsMixin",
+        "com.argus.client.mixin.SkyRendererCustomSkyMixin");
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".SodiumQuadViewOldNamesMixin")) {
+            // Only when this Sodium dropped the old quad getter names (0.9.3-beta+); older Sodium still has them
+            try {
+                ClassNode quadView = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
+                if (quadView.methods.stream().anyMatch(m -> m.name.equals("getX"))) return false;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+        return super.shouldApplyMixin(targetClassName, mixinClassName);
+    }
 
     @Override
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
@@ -43,10 +63,10 @@ public class ArgusMixinPlugin extends RequiredModMixinPlugin {
         remove.setAccessible(true);
         List<?> mixins = (List<?>) field(mixinConfig, "mixins");
         for (Object info : List.copyOf(mixins)) {
-            if (BROKEN_MIXIN.equals(((IMixinInfo) info).getClassName())) {
+            if (BROKEN_MIXINS.contains(((IMixinInfo) info).getClassName())) {
                 remove.invoke(mixinConfig, info);
                 mixins.remove(info);
-                LogUtils.getLogger().info("Skipped Argus's 26.2 weather mixin; connector_compat_patch replaces it");
+                LogUtils.getLogger().info("Skipped Argus mixin {} (26.2 arguments); connector_compat_patch replaces it", ((IMixinInfo) info).getClassName());
             }
         }
     }

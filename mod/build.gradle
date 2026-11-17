@@ -20,6 +20,7 @@ dependencies {
     compileOnly files("${rootDir}/libs/${bclib_jar}")
     compileOnly files("${rootDir}/libs/${wover_event_api_jar}")
     compileOnly files("${rootDir}/libs/${argus_jar}")
+    compileOnly files("${rootDir}/libs/${sodium_jar}")
 }
 
 processResources {
