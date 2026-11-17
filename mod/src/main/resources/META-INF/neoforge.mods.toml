@@ -44,3 +44,6 @@ file="META-INF/accesstransformer.cfg"
 
 [[mixins]]
 config="connector_compat_patch.chiselsandbits.mixins.json"
+
+[[mixins]]
+config="connector_compat_patch.argus.mixins.json"

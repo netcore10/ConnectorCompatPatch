@@ -19,6 +19,7 @@ dependencies {
     // Other Fabric mods with fixes (mixin.<modid> packages, applied only when the mod is installed)
     compileOnly files("${rootDir}/libs/${bclib_jar}")
     compileOnly files("${rootDir}/libs/${wover_event_api_jar}")
+    compileOnly files("${rootDir}/libs/${argus_jar}")
 }
 
 processResources {

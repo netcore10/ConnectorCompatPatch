@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "priority": 100,
+  "package": "net.netco.connectorcompat.mixin.argus",
+  "plugin": "net.netco.connectorcompat.ArgusMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "WeatherEffectRendererDetailsMixin"
+  ]
+}
