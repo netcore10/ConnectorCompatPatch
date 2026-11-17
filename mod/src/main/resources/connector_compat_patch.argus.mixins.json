@@ -1,6 +1,5 @@
 {
   "required": true,
-  "priority": 100,
   "package": "net.netco.connectorcompat.mixin.argus",
   "plugin": "net.netco.connectorcompat.ArgusMixinPlugin",
   "compatibilityLevel": "JAVA_21",
