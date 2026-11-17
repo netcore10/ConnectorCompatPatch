@@ -15,7 +15,7 @@ import java.util.Locale;
  * Fabric mods (Create Fly, its addons, ...) add server reload listeners by appending to
  * ReloadableServerResources#listeners() with a mixin, which works on Fabric. NeoForge names every entry of that list and
  * throws for any listener that isn't a known vanilla one ("must go through the event"), which hangs world loading.
- * Give such listeners a stable id from their class instead, so they keep running where they were added, after vanilla's.
+ * Give such listeners a unique id from their class instead (unique per run, not stable across launches), so they keep running where they were added, after vanilla's.
  */
 @Mixin(AddServerReloadListenersEvent.class)
 public abstract class AddServerReloadListenersEventMixin {
