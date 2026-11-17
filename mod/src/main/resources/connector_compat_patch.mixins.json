@@ -17,6 +17,7 @@
     "MappedRegistryAccessor"
   ],
   "client": [
+    "client.AddClientReloadListenersEventMixin",
     "client.FabricEntrypointsLateConfigClientMixin"
   ]
 }
