@@ -2,7 +2,7 @@ package net.netco.connectorcompat.mixin.bclib;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ComposterBlock;
-import org.betterx.bclib.trait.Compostables;
+import org.betterx.bclib.api.v2.ComposterAPI;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,8 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ComposterBlockCompostablesMixin {
     @Inject(method = "getValue", at = @At("RETURN"), cancellable = true)
     private static void connectorCompat$bclibCompostables(ItemStack stack, CallbackInfoReturnable<Float> cir) {
-        if (cir.getReturnValueF() < 0 && Compostables.isCompostable(stack.getItem())) {
-            cir.setReturnValue(Compostables.chanceFor(stack.getItem()));
+        if (cir.getReturnValueF() < 0) {
+            float chance = ComposterAPI.compostChance(stack.getItem()); // -1 when BCLib doesn't know the item
+            if (chance > 0) cir.setReturnValue(chance);
         }
     }
 }

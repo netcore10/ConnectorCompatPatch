@@ -31,7 +31,7 @@ public abstract class WorldLoaderRegistryReadyMixin {
         WorldLoader.InitConfig config, Executor executor2, WorldLoader.ResultFactory<?, ?> factory, RegistryAccess.Frozen worldgen,
         CallbackInfoReturnable<CompletionStage<?>> cir
     ) {
-        RegistryAccess.Frozen access = layers.replaceFrom(RegistryLayer.WORLDGEN, worldgen).getAccessForLoading(RegistryLayer.DIMENSIONS);
+        RegistryAccess.Frozen access = layers.replaceFrom(RegistryLayer.WORLD, worldgen).getAccessForLoading(RegistryLayer.DIMENSIONS);
         WorldLifecycleImpl.WORLD_REGISTRY_READY.emit(access, OnRegistryReady.Stage.LOADING);
     }
 }

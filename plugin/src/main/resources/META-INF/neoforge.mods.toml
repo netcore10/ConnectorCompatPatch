@@ -7,7 +7,7 @@ modId="connector_compat_patch"
 version="${mod_version}"
 displayName="Connector Compat Patch"
 description='''
-Fixes Fabric mods that break on NeoForge 26.2 under Sinytra Connector, alongside the mods themselves (Create Fly and its addons included).
+Fixes Fabric mods that break on NeoForge 26.3 under Sinytra Connector, alongside the mods themselves (Create Fly and its addons included).
 '''
 
 [[mixins]]
