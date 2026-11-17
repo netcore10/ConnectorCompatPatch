@@ -118,6 +118,14 @@ public class ConnectorCompatPlugin implements TransformerPlugin {
                 .targetInjectionPoint("INVOKE", "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z")
                 .disable()
                 .build(),
+            // LivingEntityMixin#breatheInLava: wraps isEyeInFluid in baseTick, which NeoForge 26.3 compiles out
+            // -> CreateFixes#onLivingBreathe (LivingBreatheEvent)
+            MethodPatch.builder()
+                .targetClass("net/minecraft/world/entity/LivingEntity")
+                .targetMethod("baseTick")
+                .targetInjectionPoint("INVOKE", "Lnet/minecraft/world/entity/LivingEntity;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z")
+                .disable()
+                .build(),
             // LevelEventHandlerMixin#getBreakSound and LivingEntityMixin#getBlockFallSound -> BlockSoundControlMixin
             MethodPatch.builder()
                 .targetClass("net/minecraft/client/renderer/LevelEventHandler")
