@@ -17,6 +17,7 @@
     "client.FlywheelGlBufferTypeMixin",
     "client.FlywheelGlStateTrackerMixin",
     "client.HudTrainOverlayMixin",
-    "client.MapHandBacktankTextureMixin"
+    "client.MapHandBacktankTextureMixin",
+    "client.PonderSchematicUpgradeMixin"
   ]
 }
