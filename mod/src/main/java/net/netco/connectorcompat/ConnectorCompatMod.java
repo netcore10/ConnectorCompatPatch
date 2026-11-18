@@ -14,6 +14,9 @@ public class ConnectorCompatMod {
         if (ModList.get().isLoaded("create")) {
             CreateFixes.register(modBus);
         }
+        if (ModList.get().isLoaded("railways")) {
+            RailwaysFixes.register(modBus);
+        }
         if (ModList.get().isLoaded("automobility") && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             AutomobilityFixes.register(modBus);
         }
